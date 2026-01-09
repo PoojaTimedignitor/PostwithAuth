@@ -3,14 +3,13 @@ import 'dart:convert';
 import 'package:dummy_provider/model/PostsCommentModel.dart';
 import 'package:dummy_provider/model/posts_model.dart';
 import 'package:dummy_provider/model/profile_model.dart';
+import 'package:dummy_provider/view/auth/login_view.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../model/all_products_model.dart';
 import '../model/categories_model.dart';
-import '../model/category_heirarchy_model.dart';
 import '../model/product_by_id_model.dart';
 import '../model/subCategory_model.dart';
 import '../model/subSubCategory_model.dart';
@@ -29,7 +28,7 @@ class ApiServices {
         },
       );
       if (response.statusCode == 200) {
-        final json = jsonDecode(response.body) as List;
+        final List<dynamic> json = jsonDecode(response.body);                    // as List
         final posts = json.map((e) {
           return PostsModel(
               userId: e['userId'],
@@ -88,21 +87,53 @@ class ApiServices {
     final url = Uri.parse('https://jsonplaceholder.typicode.com/posts/1/comments');
     print('Api getPostComment Successful : $url');
     try{
-        final response = await http.get(url);
+        final response = await http.get(
+            url,
+          headers: {
+            'Content-Type' : 'application/json'
+          },
+        );
+        final List<dynamic> json = jsonDecode(response.body);
         if(response.statusCode == 200){
           print('get Response getPostComment : ${response.body}');
           print('get Status code getPostComment : ${response.statusCode}');
-          return postsCommentModelFromJson(response.body);
+         //  return postsCommentModelFromJson(response.body);
+          return json.map((e) => PostsCommentModel.fromJson(e)).toList();
         }else{
           print('Error getPostComment : ${response.statusCode}');
           return [];
         }
     }catch(e){
-      print('Exception  getPostComment : $e');
+      print('Exception getPostComment : $e');
       return [];
     }
   }
 
+
+  Future<List<Map<String, dynamic>>?> getUserData()async{
+    final url = Uri.parse('https://jsonplaceholder.typicode.com/users');
+    print('Api USer Data : $url');
+    try{
+      final res = await http.get(
+          url,
+        headers: {
+          'Content-Type' : 'application/json'
+        },
+      );
+      final List<dynamic> json = jsonDecode(res.body);
+      if(res.statusCode == 200){
+        print('USer Data response : $json');
+        return json.map((e) => e as Map<String, dynamic>).toList();
+
+      }else{
+        print('Error fetch USer Data : ${res.statusCode}');
+        return null;
+      }
+    }catch(e){
+      print('Exception Error : $e');
+      return null;
+    }
+  }
 
 
   Future<bool> postRegister({required String email, required String password, required String name, required String username})async{
@@ -138,7 +169,7 @@ class ApiServices {
   }
 
 
-  Future< Map<String, dynamic>> postLogin({required String username, required String password})async{
+  Future<Map<String, dynamic>> postLogin({required String username, required String password})async{
   // Future<bool> postLogin({required String username, required String password})async{
     final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/auth/login');
 
@@ -186,7 +217,6 @@ class ApiServices {
   }
 
 
-
   Future<ProfileModel?> getProfile(BuildContext context)async{
     final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/auth/profile');
 
@@ -207,6 +237,16 @@ class ApiServices {
               "Accept" : "application/json"
             }
         );
+
+        if (res.statusCode == 403) {
+          debugPrint("Tokennn - Token expired");
+          return Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => const LoginView(),
+            ),
+                (route) => false,
+          );
+        }
         final json = jsonDecode(res.body);
         print('Profile Response Result : $json');
         if(res.statusCode == 200){
@@ -348,27 +388,6 @@ class ApiServices {
     }
 
   }
-
-
-  Future<CategoryHeirarchyModel?> getAllCategoriesHeirarchy()async{
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/categories/all');
-    print('Response all category Urlllll : $url');
-    try{
-      final res = await http.get(url);
-      final json = jsonDecode(res.body);
-      if(res.statusCode == 200){
-        print('Response all category : $json');
-         return CategoryHeirarchyModel.fromJson(json);
-      }else{
-        print('Response Error fetch heirarchy data : $json');
-        return null;
-      }
-    }catch(e){
-      Exception('Exception : $e');
-     return null;
-    }
-  }
-
 
 
   Future<SubCategoryModel?> getSubCategory(String categoryId)async{

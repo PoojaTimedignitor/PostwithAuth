@@ -35,7 +35,6 @@ class ProductCreateProvider extends ChangeNotifier{
 
   String? get expandedSubCategoryId => _expandedSubCategoryId;
 
-
   ApiServices api = ApiServices();
 
   final TextEditingController _titleController = TextEditingController();
@@ -53,6 +52,7 @@ class ProductCreateProvider extends ChangeNotifier{
 
   void setCategory(String id) {
     _category = id;
+    print('Categoryy IDd : $id');
     notifyListeners();
   }
 
@@ -66,6 +66,17 @@ class ProductCreateProvider extends ChangeNotifier{
     notifyListeners();
   }
 
+
+  void clearAllFields() {
+    titleController.clear();
+    descriptionController.clear();
+    priceController.clear();
+    selectedSubCatIds.clear();
+    selectedSubSubCatIds.clear();
+    notifyListeners();
+  }
+
+
   Future<void> fetchCreateProduct(BuildContext context)async{
     setLoading(true);
     notifyListeners();
@@ -73,7 +84,6 @@ class ProductCreateProvider extends ChangeNotifier{
         context,
         title : titleController.text.trim(),
         description : descriptionController.text.trim(),
-        //price : priceController.text.trim(),
       price: int.tryParse(priceController.text.trim()) ?? 0,
       category : category,
       subCategory: selectedSubCatIds.isNotEmpty
@@ -106,6 +116,7 @@ class ProductCreateProvider extends ChangeNotifier{
       notifyListeners();
     }
   }
+
 
 
   Future<void> fetchSubCategoryByIdData(String categoryId)async{
@@ -174,7 +185,6 @@ class ProductCreateProvider extends ChangeNotifier{
       return null;
     }
   }
-
 
 
   SubSubCategory? getSubSubById(String id) {

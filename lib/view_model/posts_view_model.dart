@@ -1,19 +1,10 @@
 
-
-
-
-
-
-
 import 'package:dummy_provider/model/PostsCommentModel.dart';
 import 'package:dummy_provider/model/posts_model.dart';
 import 'package:dummy_provider/services/api_services.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:provider/provider.dart';
-
 import '../model/all_products_model.dart';
 import '../model/categories_model.dart';
-import '../model/category_heirarchy_model.dart';
 import '../model/product_by_id_model.dart';
 
 class PostsProvider with ChangeNotifier{
@@ -25,9 +16,8 @@ class PostsProvider with ChangeNotifier{
   CategoryModel? _listCategory;
   AllProductModel? _allProduct;
   SingleProductIdModel? _idProduct;
-  CategoryHeirarchyModel? _heirarchyModel;
+  List<Map<String, dynamic>>? _userData;                                  /// USer Data
 
-  bool _categoryModalVisible = false;
   final Map<String, List<String>> _selectedSubcategoryIds = {};
   final Map<String, List<String>> _selectedSubSubcategoryIds = {};
 
@@ -37,10 +27,11 @@ class PostsProvider with ChangeNotifier{
   List<PostsModel> get listPost => _listPost;
   PostsModel? get postModel => _postsModel;
   List<PostsCommentModel> get listComment => _listComment;
+  List<Map<String, dynamic>>? get userData => _userData;
+
   CategoryModel? get listCategory => _listCategory;
   AllProductModel? get allProduct => _allProduct;
   SingleProductIdModel? get idProduct => _idProduct;
-  CategoryHeirarchyModel? get heirarchyModel => _heirarchyModel;
 
   Map<String, List<String>> get selectedSubcategoryIds => _selectedSubcategoryIds;
   Map<String, List<String>> get selectedSubSubcategoryIds => _selectedSubSubcategoryIds;
@@ -60,15 +51,12 @@ class PostsProvider with ChangeNotifier{
     notifyListeners();
   }
 
-  set heirarchyModel(CategoryHeirarchyModel? value){
-    _heirarchyModel = value;
-    notifyListeners();
-  }
 
   set idProduct(SingleProductIdModel? value){
     _idProduct = value;
     notifyListeners();
   }
+
 
   Future<void>fetchPostData()async{
     setLoading(true);
@@ -100,6 +88,15 @@ class PostsProvider with ChangeNotifier{
   }
 
 
+  Future<void> fetchUserData()async{
+    final result = await apiServices.getUserData();
+     _userData = result;
+    print('Fetch USer Data response : $result');
+    notifyListeners();
+    return ;
+  }
+
+
   Future<void> fetchCategoriesList()async{
     final category = await apiServices.getCategories();
     print('Category list : $category');
@@ -111,6 +108,7 @@ class PostsProvider with ChangeNotifier{
       notifyListeners();
     }
   }
+
 
   Future<void> fetchProductData()async{
     final product = await apiServices.getProduct();
@@ -133,19 +131,6 @@ class PostsProvider with ChangeNotifier{
       notifyListeners();
     }else{
       idProduct = null;
-      notifyListeners();
-    }
-  }
-
-
-  Future<void> fetchHeirarchyData()async{
-    final result = await apiServices.getAllCategoriesHeirarchy();
-    print('heirarchyModel result : $result');
-    if(result != null){
-       heirarchyModel = result;
-       notifyListeners();
-    }else{
-      heirarchyModel = null;
       notifyListeners();
     }
   }

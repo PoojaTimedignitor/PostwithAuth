@@ -15,7 +15,6 @@ class _SplashViewState extends State<SplashView> {
   @override
   void initState() {
     super.initState();
-    //service.checkAuthentication(context);
     Future.delayed(Duration.zero, () {
       service.checkAuthentication(context);
     });

@@ -20,14 +20,31 @@ class _ShowAllItemsViewState extends State<ShowAllItemsView> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp){
+    WidgetsBinding.instance.addPostFrameCallback((_){
       Provider.of<ProfileProvider>(context, listen: false).fetchProfileData(context);
     });
   }
 
-  // void showLogoutConfirmDialog(){
-  //   return Show
-  // }
+  void showLogoutDialog()async{
+    return showDialog(
+        context: context,
+        builder: (context){
+          return AlertDialog(
+            title: const Text('Logout'),
+            content: const Text('Are you sure want to logout ?'),
+            actions: [
+              TextButton(onPressed: (){ Navigator.pop(context);}, child: const Text('Cancel')),
+              TextButton(onPressed: ()async{
+                final tokenStore = TokenStoreProvider();
+                print('Remove token logout successfully : $tokenStore');
+                await tokenStore.clearToken();
+                Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginView()), (route) => false);
+                }, child: const Text('Yes'))
+            ],
+          );
+        }
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,15 +57,16 @@ class _ShowAllItemsViewState extends State<ShowAllItemsView> {
         backgroundColor: Colors.blue,
         actions:  [
           InkWell(
-            onTap: ()async{
-              final token = Provider.of<TokenStoreProvider>(context, listen: false);
-             await token.clearToken();
-              if(token.token == null || token.token!.isEmpty){
-                Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const LoginView()),
-                    (route) => false
-                );
-              }
-            },
+            onTap: showLogoutDialog,
+            // onTap: ()async{
+            //   final token = Provider.of<TokenStoreProvider>(context, listen: false);
+            //  await token.clearToken();
+            //   if(token.token == null || token.token!.isEmpty){
+            //     Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const LoginView()),
+            //         (route) => false
+            //     );
+            //   }
+            // },
               child: const Icon(Icons.logout)
           ),
           const SizedBox(width: 10,)
@@ -135,4 +153,5 @@ class _ShowAllItemsViewState extends State<ShowAllItemsView> {
       ),
     );
   }
+
 }

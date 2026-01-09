@@ -16,7 +16,8 @@ class TokenStoreProvider extends ChangeNotifier{
 
   Future<String?> getToken()async{
     final pref = await SharedPreferences.getInstance();
-    return pref.getString("token");
+    token = pref.getString("token");
+    return token;
   }
 
   Future<void> clearToken() async {

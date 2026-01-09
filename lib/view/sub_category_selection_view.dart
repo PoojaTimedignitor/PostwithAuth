@@ -11,9 +11,11 @@ class SubCategoryBottomSheet extends StatelessWidget {
     return Consumer<ProductCreateProvider>(
       builder: (context, provider, child) {
         final subCats = provider.subCategory?.data ?? [];
-
+        if(subCats.isEmpty){
+          return const Center(child: Text('No Sub-Categories Found'),);
+        }
         return SizedBox(
-          height: MediaQuery.of(context).size.height * 0.75,
+          height: MediaQuery.of(context).size.height * 0.95,
           child: Column(
             children: [
               const SizedBox(height: 15),
@@ -74,8 +76,7 @@ class SubCategoryBottomSheet extends StatelessWidget {
                                     provider.toggleSubSubCategory(subsub.sId.toString());
                                   },
                                 ),
-                              )
-                                  .toList(),
+                              ).toList(),
                             ),
                           ),
                       ],
@@ -92,6 +93,7 @@ class SubCategoryBottomSheet extends StatelessWidget {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white),
                     child: const Text("Done"),
                     onPressed: () {
                       Navigator.pop(context);

@@ -15,10 +15,10 @@ class SplashServices {
     print('Tokennn Get checkAuthentication : $token');
 
     if(token != null && token.isNotEmpty){
-      await Future.delayed(const Duration(seconds: 10));
+      await Future.delayed(const Duration(seconds: 5));
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context)=> const ShowAllItemsView()));
     }else{
-      await Future.delayed(const Duration(seconds: 10));
+      await Future.delayed(const Duration(seconds: 5));
       Navigator.of(context).push(MaterialPageRoute(builder: (context)=> const LoginView()));
     }
   }

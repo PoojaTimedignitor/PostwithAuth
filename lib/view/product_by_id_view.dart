@@ -32,7 +32,7 @@ class _ProductByIdViewState extends State<ProductByIdView> {
         title: const Text('Product By Id'),
         backgroundColor: Colors.blue,
       ),
-      body: provider.allProduct == null
+      body: provider.loading
           ? const Center(child: CircularProgressIndicator(),)
           : Card(
         color: Colors.white,
@@ -74,7 +74,6 @@ class _ProductByIdViewState extends State<ProductByIdView> {
           ),
         ),
       ),
-
     );
   }
 }

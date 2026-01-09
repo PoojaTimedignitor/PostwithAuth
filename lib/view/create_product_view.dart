@@ -18,17 +18,17 @@ class _CreateProductViewState extends State<CreateProductView> {
   @override
   void initState() {
     super.initState();
-    final provider = Provider.of<ProductCreateProvider>(context, listen: false);
-    provider.setCategory(widget.categoryId);
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      final provider = Provider.of<ProductCreateProvider>(context, listen: false);
+         provider.setCategory(widget.categoryId);
+         provider.clearAllFields();
+    });
   }
 
 
   void _openSubCategorySheet() {
-    final provider =
-    Provider.of<ProductCreateProvider>(context, listen: false);
-
+    final provider = Provider.of<ProductCreateProvider>(context, listen: false);
     provider.fetchSubCategoryByIdData(widget.categoryId);
-
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -94,7 +94,7 @@ class _CreateProductViewState extends State<CreateProductView> {
                   ),
                   const SizedBox(height: 10,),
 
-                  Container(
+                    Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     decoration: BoxDecoration(
@@ -112,6 +112,7 @@ class _CreateProductViewState extends State<CreateProductView> {
                       ],
                     ),
                   ),
+
 
                   const SizedBox(height: 10),
 
