@@ -7,8 +7,11 @@ import 'package:dummy_provider/view_model/auth/login_provider.dart';
 import 'package:dummy_provider/view_model/auth/token_store_provider.dart';
 import 'package:dummy_provider/view_model/posts_view_model.dart';
 import 'package:dummy_provider/view_model/product_create_view_model.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import 'firebase_options.dart';
 
 // Future<void> main() async {
 //   WidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +20,14 @@ import 'package:provider/provider.dart';
 //   runApp(MyApp(accessToken: accessToken));
 // }
 
-void main () => runApp(const MyApp());
+void main ()async{
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const MyApp());
+  runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
  // final String? accessToken;

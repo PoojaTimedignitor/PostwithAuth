@@ -14,8 +14,14 @@ import '../model/product_by_id_model.dart';
 import '../model/subCategory_model.dart';
 import '../model/subSubCategory_model.dart';
 import '../view_model/auth/token_store_provider.dart';
+import 'firebase_auth_service.dart';
 
 class ApiServices {
+
+  static const String baseUrl = 'https://flutter-developer-hiring.onrender.com/api/';
+
+  final firebase = FirebaseAuthService();
+
 
   Future<List<PostsModel>> getPosts() async {
     final url = Uri.parse('https://jsonplaceholder.typicode.com/posts');
@@ -137,7 +143,9 @@ class ApiServices {
 
 
   Future<bool> postRegister({required String email, required String password, required String name, required String username})async{
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/auth/register');
+    /// firebase authentication 10-2-26
+  //  await firebase.register(email: email, password: password);
+    final url = Uri.parse('${baseUrl}auth/register');
     print('Register api response url : $url');
     final Map<String, dynamic> data = {
       "name" : name,
@@ -171,7 +179,10 @@ class ApiServices {
 
   Future<Map<String, dynamic>> postLogin({required String username, required String password})async{
   // Future<bool> postLogin({required String username, required String password})async{
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/auth/login');
+    /// firebase authentication 10-2-26
+   // await firebase.login(username: username, password: password);
+    final firebaseToken = await firebase.getIdToken();
+    final url = Uri.parse('${baseUrl}auth/login');
 
     print('Login Successful response : $url');
 
@@ -185,7 +196,8 @@ class ApiServices {
            url,
            body: jsonEncode(payload),
            headers: {
-             "Content-Type" : "application/json"
+             "Content-Type" : "application/json",
+           //  "Authorization": "Bearer $firebaseToken",
            }
          );
 
@@ -218,7 +230,7 @@ class ApiServices {
 
 
   Future<ProfileModel?> getProfile(BuildContext context)async{
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/auth/profile');
+    final url = Uri.parse('${baseUrl}auth/profile');
 
     final provider = Provider.of<TokenStoreProvider>(context, listen: false);
     String? token =  await provider.getToken();
@@ -260,7 +272,7 @@ class ApiServices {
 
 
   Future<CategoryModel?> getCategories()async{
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/categories/categories');
+    final url = Uri.parse('${baseUrl}categories/categories');
     try{
       final response = await http.get(url);
       final data = jsonDecode(response.body);
@@ -280,7 +292,7 @@ class ApiServices {
 
 
   Future<AllProductModel?> getProduct()async{
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/products/');
+    final url = Uri.parse('${baseUrl}products/');
     try{
       final response = await http.get(url);
       final data = jsonDecode(response.body);
@@ -300,7 +312,7 @@ class ApiServices {
 
 
   Future<SingleProductIdModel?> getProductById(String id)async{
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/products/product/$id');
+    final url = Uri.parse('${baseUrl}products/product/$id');
     try{
       final response = await http.get(url);
       final data = jsonDecode(response.body);
@@ -333,7 +345,7 @@ class ApiServices {
       }
       )async{
 
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/products');
+    final url = Uri.parse('${baseUrl}products');
 
     final provider = Provider.of<TokenStoreProvider>(context, listen: false);
     String? token =  await provider.getToken();
@@ -391,7 +403,7 @@ class ApiServices {
 
 
   Future<SubCategoryModel?> getSubCategory(String categoryId)async{
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/categories/subcategories/$categoryId');
+    final url = Uri.parse('${baseUrl}categories/subcategories/$categoryId');
 
     try{
       final res = await http.get(url);
@@ -413,7 +425,7 @@ class ApiServices {
 
 
   Future<SubSubCategoryModel?> getSubSubCategory(String subCategoryId)async{
-    final url = Uri.parse('https://flutter-developer-hiring.onrender.com/api/categories/subsubcategories/$subCategoryId');
+    final url = Uri.parse('${baseUrl}categories/subsubcategories/$subCategoryId');
 
     try{
       final res = await http.get(url);
